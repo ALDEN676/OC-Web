@@ -362,10 +362,6 @@ input[type="number"] {
     padding:0 0;
 }
 
-.OCcolorbox{
-
-}
-
 
 .ocColor {
   border: 0;
@@ -373,6 +369,8 @@ input[type="number"] {
   width: 50px;
   padding:0 0;
 }
+
+
 
 input[type="color"] {
     -webkit-appearance: none;
@@ -397,6 +395,7 @@ input[type="color"]::-moz-color-swatch {
     border: none;
     border-radius: 6px;
 }
+
 
 /* tag box */
 
