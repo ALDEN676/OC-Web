@@ -66,23 +66,34 @@ const NameInputs = document.querySelectorAll(".ocName, .basic, .basicHeight");
 NameInputs.forEach(input => {
     input.addEventListener('keydown', function (event) {
         if (event.key === 'Enter' && input.value.trim() !== '') {
+            event.preventDefault();
+
+            const currentVal = input.value;
+            const prefix = input.placeholder ? `${input.placeholder}: ` : '';
+
             const textDisplay = document.createElement('span');
-            textDisplay.innerText = `${input.placeholder}: ${input.value} `;
-            textDisplay.addEventListener('dblclick', function () {
-                textDisplay.remove();
-                input.value = '';
-                input.style.display = '';
-                input.focus();
-            });
+            textDisplay.className = 'inline-editable-text';
+            textDisplay.innerText = `${prefix}${currentVal} `;
+            textDisplay.title = 'Double click to edit';
             textDisplay.style.display = 'block';
             textDisplay.style.margin = '5px 0';
+            textDisplay.style.cursor = 'pointer';
+
+            textDisplay.addEventListener('dblclick', function () {
+                textDisplay.remove();
+                input.value = currentVal;
+                input.style.display = '';
+                input.focus();
+                input.select();
+            });
+
             input.parentNode.insertBefore(textDisplay, input);
             input.style.display = 'none';
         }
     });
 });
 
-// information keydown
+// information keydown: 按 Enter 新增項目；雙擊文字可改返，撳 X 可直接刪走
 const ocNameInputs = document.querySelectorAll(".information");
 ocNameInputs.forEach(input => {
     const container = document.createElement('div');
@@ -93,28 +104,65 @@ ocNameInputs.forEach(input => {
         if (event.key === 'Enter' && input.value.trim() !== '') {
             event.preventDefault();
 
+            const rawValue = input.value.trim();
+            const prefix = input.placeholder ? `${input.placeholder}: ` : '';
+
             const entryDiv = document.createElement('div');
             entryDiv.className = 'added-item';
-            entryDiv.innerText = `${input.placeholder}: ${input.value.trim()}`;
+            entryDiv.dataset.rawValue = rawValue;
+            entryDiv.style.display = 'flex';
+            entryDiv.style.alignItems = 'center';
+            entryDiv.style.gap = '8px';
             entryDiv.style.margin = '5px 0';
-            entryDiv.style.cursor = 'pointer';
-            entryDiv.title = 'Double click to remove';
 
-            entryDiv.addEventListener('dblclick', function () {
+            const labelSpan = document.createElement('span');
+            labelSpan.className = 'added-item-text';
+            labelSpan.innerText = `${prefix}${rawValue}`;
+            labelSpan.style.cursor = 'pointer';
+            labelSpan.title = 'Double click to edit';
+
+            // 雙擊文字：將原本輸入內容拎返入 input 修改，並移除舊項目
+            labelSpan.addEventListener('dblclick', function () {
+                const valueToEdit = entryDiv.dataset.rawValue || labelSpan.innerText.replace(/^[^:]+:\s*/, '');
+                entryDiv.remove();
+                if (container.children.length === 0) {
+                    container.style.display = 'none';
+                }
+                input.value = valueToEdit;
+                input.style.display = '';
+                input.focus();
+                input.select();
+            });
+
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'remove-info-btn';
+            removeBtn.innerText = 'X';
+            removeBtn.setAttribute('aria-label', 'Delete item');
+            removeBtn.style.cursor = 'pointer';
+
+            // 撳 X：直接刪走呢一項
+            removeBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
                 entryDiv.remove();
                 if (container.children.length === 0) {
                     container.style.display = 'none';
                 }
             });
 
+            entryDiv.appendChild(labelSpan);
+            entryDiv.appendChild(removeBtn);
+
             container.appendChild(entryDiv);
             container.style.display = 'flex';
+            container.style.flexDirection = 'column';
 
             input.value = '';
             input.focus();
         }
     });
 });
+
 
 // select tag
 console.log('dropbox count:', document.querySelectorAll('.dropbox').length);
@@ -252,7 +300,7 @@ window.addEventListener('beforeprint', () => {
     });
 });
 
-// html file & html page (Page A Editor & Page B Saved Characters)
+// html file 
 const saveBtn = document.querySelector('.save');
 
 function collectCurrentOC() {
@@ -261,15 +309,60 @@ function collectCurrentOC() {
     const displayName = [firstName, lastName].filter(Boolean).join(' ') || 'Unnamed OC';
 
     const items = Array.from(document.querySelectorAll('.added-item'))
-        .map(el => el.innerText.trim())
-        .filter(Boolean);
+    .map(el => {
+        const textEl = el.querySelector('.added-item-text');
+        if (textEl) {
+            return textEl.innerText.trim();
+        }
+        // 備用：移除入面嘅按鈕文字後再拎字
+        const clone = el.cloneNode(true);
+        clone.querySelectorAll('button, .remove-info-btn, .removeTagBtn').forEach(btn => btn.remove());
+        return clone.innerText.trim();
+    })
+    .filter(text => text && !/^[x×]$/i.test(text));
+    
 
     const inputs = Array.from(document.querySelectorAll('input'))
         .filter(inp => inp.type !== 'color' && inp.type !== 'file' && inp.value.trim() !== '')
         .map(inp => `${inp.placeholder ? inp.placeholder + ': ' : ''}${inp.value.trim()}`);
 
-    const tags = Array.from(document.querySelectorAll('.pickedTag'))
-        .map(tag => `Tag: ${tag.dataset.tag || tag.innerText.replace('x', '').trim()}`);
+    // 用每個 tag 對應嘅 .droptitle 取代原本寫死嘅 "Tag:"
+    const tags = Array.from(document.querySelectorAll('.pickedTag')).map(tag => {
+        const tagValue = tag.dataset.tag || tag.querySelector('span')?.textContent.trim() || tag.innerText.replace('x', '').trim();
+
+        let dropTitle = '';
+        let current = tag.parentElement;
+
+        while (current && current !== document.body) {
+            // 1. 直接喺目前呢層搵 .droptitle
+            const directTitle = current.querySelector('.dropboxTitle');
+            if (directTitle && directTitle.textContent.trim()) {
+                dropTitle = directTitle.textContent.trim();
+                break;
+            }
+
+            // 2. 睇吓前一個兄弟元素係咪 .droptitle 或者入面有 .droptitle
+            let prev = current.previousElementSibling;
+            while (prev) {
+                if (prev.classList?.contains('dropboxTitle') && prev.textContent.trim()) {
+                    dropTitle = prev.textContent.trim();
+                    break;
+                }
+                const prevChildTitle = prev.querySelector?.('.dropboxTitle');
+                if (prevChildTitle && prevChildTitle.textContent.trim()) {
+                    dropTitle = prevChildTitle.textContent.trim();
+                    break;
+                }
+                prev = prev.previousElementSibling;
+            }
+
+            if (dropTitle) break;
+            current = current.parentElement;
+        }
+
+        const prefix = dropTitle ? dropTitle.replace(/:\s*$/, '') : 'Tag';
+        return `${prefix}: ${tagValue}`;
+    });
 
     const colorGroups = [];
     const basicLabels = ['skin color', 'hair color', 'eyes color'];

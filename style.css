@@ -286,12 +286,29 @@ textarea {
     color: white;
 }
 .removeTagBtn {
-    border: none;
+    margin-left: auto;
+    flex-shrink: 0;
     background: transparent;
+    border: none;
     color: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
-    padding: 0 2px;
-    font-weight: bold;
+    padding: 0;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.removeTagBtn:hover{
+    background-color: #e5484d;
+    border-color: #e5484d;
+    color: #fff;
 }
 
 /* birthday */
@@ -389,6 +406,18 @@ input[type="color"]::-moz-color-swatch {
     padding: 4px ;
     border-radius: 6px;
     font-size: 15px;
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.added-item-text {
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
 }
 
 .added-item:hover {
@@ -476,6 +505,40 @@ input[type="date"]::-webkit-inner-spin-button {
     color: white;
 }
 
+/* "X" */
+.remove-info-btn {
+    margin-left: auto;
+    flex-shrink: 0;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.remove-info-btn:hover {
+    background-color: #e5484d;
+    border-color: #e5484d;
+    color: #fff;
+}
+.remove-info-btn:active {
+    transform: scale(0.95);
+}
+
+.remove-info-btn:focus-visible {
+    outline: 2px solid #8ab4f8;
+    outline-offset: 2px;
+}
 
 /* img */
 .oc-img-input{
