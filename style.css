@@ -138,6 +138,15 @@ textarea {
     border-radius: 6px;
 }
 
+.char-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
 .char-name {
     color: white;
 }
@@ -747,7 +756,7 @@ input[type="date"]::-webkit-inner-spin-button {
     font-size: 0.9rem;
 }
 
-.delete-btn {
+.delete-char-btn{
     background: #ef4444;
     color: white;
     border: none;
@@ -755,8 +764,10 @@ input[type="date"]::-webkit-inner-spin-button {
     padding: 6px 12px;
     font-size: 0.85rem;
     cursor: pointer;
+    flex-shrink: 0;
+    margin-left: auto;
 }
 
-.delete-btn:hover {
+.delete-char-btn:hover {
     background: #dc2626;
 }
