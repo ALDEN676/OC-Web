@@ -138,7 +138,17 @@ textarea {
     border-radius: 6px;
 }
 
+.char-name {
+    color: white;
+}
 
+.char-name:hover {
+    color: rgb(173, 173, 173);
+}
+
+.char-details {
+    color: white;
+}
 
 /* text */
 .ocName{
