@@ -30,36 +30,6 @@ window.addEventListener('load', () => {
     });
 });
 
-function syncColorPickerState(picker) {
-    const isPicked = picker.dataset.picked === 'true';
-    picker.classList.toggle('unpicked-color', !isPicked);
-}
-
-window.addEventListener('load', () => {
-    const colorPickers = document.querySelectorAll('input[type="color"]');
-    if (colorPickers.length === 0) return;
-
-    colorPickers.forEach((picker) => {
-        if (!picker.dataset.picked) {
-            picker.dataset.picked = 'false';
-        }
-
-        syncColorPickerState(picker);
-
-        const markPicked = () => {
-            picker.dataset.picked = 'true';
-            syncColorPickerState(picker);
-        };
-
-        picker.addEventListener('input', markPicked);
-        picker.addEventListener('change', markPicked);
-    });
-});
-
-
-
-
-
 // img
 document.querySelectorAll(".oc-upload-box").forEach((box) => {
     const input = box.querySelector(".oc-img-input");
@@ -350,7 +320,6 @@ function collectCurrentOC() {
         return clone.innerText.trim();
     })
     .filter(text => text && !/^[x×]$/i.test(text));
-    
 
     const inputs = Array.from(document.querySelectorAll('input'))
         .filter(inp => inp.type !== 'color' && inp.type !== 'file' && inp.value.trim() !== '')
