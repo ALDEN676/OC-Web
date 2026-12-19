@@ -1,6 +1,5 @@
 console.log('script.js loaded!');
 
-// side nav
 function OpensideNav() {
     const nav = document.getElementById("sideNavJ");
     if (nav) nav.style.width = "250px";
