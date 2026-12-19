@@ -338,15 +338,22 @@ if (expoBtn) {
 
 window.addEventListener('afterprint', () => {
     cleanupPrintUnits();
+    document.querySelectorAll('.is-printing-colors').forEach(el => el.classList.remove('is-printing-colors'));
+    document.querySelectorAll('.print-hide-picker').forEach(el => el.classList.remove('print-hide-picker'));
     isPrinting = false;
 });
 
 window.addEventListener('beforeprint', () => {
+    const colorBoxes = document.querySelectorAll('.colorBox, .OCcolorbox');
+    colorBoxes.forEach(box => box.classList.add('is-printing-colors'));
+
     const colorInputs = document.querySelectorAll(
         'input[type="color"].ocColor, .colorBox input[type="color"], .OCcolorbox input[type="color"]'
     );
 
     colorInputs.forEach(picker => {
+        picker.classList.add('print-hide-picker');
+
         if (picker.dataset.picked !== 'true') return;
 
         const next = picker.nextElementSibling;

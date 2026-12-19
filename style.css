@@ -5,7 +5,7 @@ html{
 
 html, body {
     height: 100%;
-    margin: 10;
+    margin: 0;
 }
   
 body {
@@ -287,6 +287,7 @@ textarea {
     margin-top: 10px;
 }
 
+
 .selectedTag:empty{
     display: none;
 }
@@ -456,6 +457,12 @@ input[type="color"]::-moz-color-swatch {
 
 
 /* tag box */
+.popBox{
+    display: none;
+    flex-wrap: wrap; 
+    gap: 8px;
+    margin-bottom: 8px;
+}
 
 .added-item {
     background-color: #314B6E;
@@ -481,13 +488,20 @@ input[type="color"]::-moz-color-swatch {
     background-color: #4d6585;
 }
 
-.popBox{
-    display: none;
-    flex-wrap: wrap; 
-    gap: 8px;
-    margin-bottom: 8px;
+
+
+.Input > :not(.added-item) {
+    grid-column: 1 / -1;
+    width: 100%;
+    max-width: 420px;
+    justify-self: center;
 }
 
+.Input > .added-item {
+    grid-column: auto;
+    width: 100% !important;
+    min-width: 0;
+}
 
 /* date */
 /* chorm */
@@ -601,6 +615,7 @@ input[type="date"]::-webkit-inner-spin-button {
 .oc-img-input{
 
 }
+
 .oc-img-gallery {
   display: flex;
   gap: 10px;
@@ -637,6 +652,25 @@ input[type="date"]::-webkit-inner-spin-button {
 /* pdf */
 @media print {
     
+    .main-content {
+        width: 100% !important;
+    }
+
+    .textBody {
+        max-width: 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        align-items: flex-start !important;
+    }
+
+    .qInput,
+    .Wtitle,
+    .words {
+        text-align: left !important;
+        padding-left: 0 !important;
+    }
+
     select {
         display: none !important;
     }
@@ -673,6 +707,18 @@ input[type="date"]::-webkit-inner-spin-button {
         display: none !important;
     }
 
+    .Input,
+    .popBox,
+    .selectedTag {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        justify-content: flex-start !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-left: 0 !important;
+        margin-left: 0 !important;
+    }
 
     .print-swatch {
         display: inline-block !important;
@@ -681,6 +727,40 @@ input[type="date"]::-webkit-inner-spin-button {
         height: 36px !important;
         padding: 0 !important;
         margin: 0 !important;
+        border-radius: 6px !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    .print-hide-picker {
+        display: none !important;
+    }
+
+    .colorBox,
+    .OCcolorbox,
+    .colorBox.is-printing-colors,
+    .OCcolorbox.is-printing-colors {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 6px !important;          
+        width: auto !important;
+        max-width: none !important;
+        margin: 4px 0 10px 0 !important;
+        padding: 0 !important;
+    }
+
+    .colorBox .print-swatch,
+    .OCcolorbox .print-swatch,
+    .print-swatch {
+        display: inline-block !important;
+        flex: 0 0 32px !important;
+        width: 32px !important;
+        height: 32px !important;
+        margin: 0 !important;
+        padding: 0 !important;
         border-radius: 6px !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
@@ -698,6 +778,10 @@ input[type="date"]::-webkit-inner-spin-button {
         background: #f1f5f9 !important;
         color: #000000 !important;
         border: none;
+        margin-left: 0 !important;
+        justify-content: flex-start !important;
+        width: auto !important;
+        max-width: 100% !important;
     }
 
     .MC{
@@ -866,3 +950,4 @@ footer {
 .gmail {
     font-size: 1rem;
 }
+
