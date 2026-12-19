@@ -61,11 +61,22 @@ document.querySelectorAll(".oc-upload-box").forEach((box) => {
     });
 });
 
-// Name keydown
+function isEnterKey(event) {
+    return (
+        event.key === 'Enter' ||
+        event.keyCode === 13 ||
+        event.which === 13
+    );
+}
+
+// Name keydown: Enter 鎖定顯示；Shift + Enter 換行；雙擊可改返
 const NameInputs = document.querySelectorAll(".ocName, .basic, .basicHeight");
 NameInputs.forEach(input => {
     input.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter' && input.value.trim() !== '') {
+        if (!isEnterKey(event)) return;
+        if (event.shiftKey) return;
+
+        if (input.value.trim() !== '') {
             event.preventDefault();
 
             const currentVal = input.value;
@@ -93,15 +104,21 @@ NameInputs.forEach(input => {
     });
 });
 
-// information keydown: 按 Enter 新增項目；雙擊文字可改返，撳 X 可直接刪走
+// information keydown: 按 Enter 新增項目；Shift + Enter 換行；雙擊文字可改返，撳 X 可直接刪走
 const ocNameInputs = document.querySelectorAll(".information");
 ocNameInputs.forEach(input => {
-    const container = document.createElement('div');
-    container.className = 'popBox';
-    input.parentNode.insertBefore(container, input);
+    let container = input.previousElementSibling;
+    if (!container || !container.classList?.contains('popBox')) {
+        container = document.createElement('div');
+        container.className = 'popBox';
+        input.parentNode.insertBefore(container, input);
+    }
 
     input.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter' && input.value.trim() !== '') {
+        if (!isEnterKey(event)) return;
+        if (event.shiftKey) return;
+
+        if (input.value.trim() !== '') {
             event.preventDefault();
 
             const rawValue = input.value.trim();
@@ -112,12 +129,19 @@ ocNameInputs.forEach(input => {
             entryDiv.dataset.rawValue = rawValue;
             entryDiv.style.display = 'flex';
             entryDiv.style.alignItems = 'center';
-            entryDiv.style.gap = '8px';
+            entryDiv.style.justifyContent = 'space-between';
+            entryDiv.style.gap = '12px';
+            entryDiv.style.width = '100%';
+            entryDiv.style.boxSizing = 'border-box';
             entryDiv.style.margin = '5px 0';
 
             const labelSpan = document.createElement('span');
             labelSpan.className = 'added-item-text';
             labelSpan.innerText = `${prefix}${rawValue}`;
+            labelSpan.style.flex = '1';
+            labelSpan.style.minWidth = '0';
+            labelSpan.style.wordBreak = 'break-word';
+            labelSpan.style.whiteSpace = 'pre-line';
             labelSpan.style.cursor = 'pointer';
             labelSpan.title = 'Double click to edit';
 
@@ -163,6 +187,44 @@ ocNameInputs.forEach(input => {
     });
 });
 
+// backstory 獨立 keydown: 單撳 Enter 轉做文字顯示；Shift + Enter 正常換行；雙擊文字可改返
+const backstoryInputs = document.querySelectorAll('.backstory, #backstory');
+backstoryInputs.forEach(backstoryEl => {
+    backstoryEl.addEventListener('keydown', function (event) {
+        if (!isEnterKey(event)) return;
+
+        // 撳住 Shift + Enter：正常換行，唔變做文字
+        if (event.shiftKey) return;
+
+        const currentValue = backstoryEl.value;
+        if (currentValue.trim() === '') return;
+
+        // 單撳 Enter：阻止換行，轉做文字顯示
+        event.preventDefault();
+
+        const textDisplay = document.createElement('div');
+        textDisplay.className = 'backstory-text-display inline-editable-text';
+        textDisplay.innerText = backstoryEl.placeholder
+            ? `${backstoryEl.placeholder}: ${currentValue}`
+            : currentValue;
+        textDisplay.style.whiteSpace = 'pre-line';
+        textDisplay.style.cursor = 'pointer';
+        textDisplay.style.margin = '5px 0';
+        textDisplay.title = 'Double click to edit';
+
+        // 雙擊文字可以改返
+        textDisplay.addEventListener('dblclick', function () {
+            textDisplay.remove();
+            backstoryEl.value = currentValue;
+            backstoryEl.style.display = '';
+            backstoryEl.focus();
+            backstoryEl.select();
+        });
+
+        backstoryEl.parentNode.insertBefore(textDisplay, backstoryEl);
+        backstoryEl.style.display = 'none';
+    });
+});
 
 // select tag
 console.log('dropbox count:', document.querySelectorAll('.dropbox').length);
@@ -300,7 +362,7 @@ window.addEventListener('beforeprint', () => {
     });
 });
 
-// html file 
+// html file / localStorage
 const saveBtn = document.querySelector('.save');
 
 function collectCurrentOC() {
@@ -309,23 +371,41 @@ function collectCurrentOC() {
     const displayName = [firstName, lastName].filter(Boolean).join(' ') || 'Unnamed OC';
 
     const items = Array.from(document.querySelectorAll('.added-item'))
-    .map(el => {
-        const textEl = el.querySelector('.added-item-text');
-        if (textEl) {
-            return textEl.innerText.trim();
-        }
-        // 備用：移除入面嘅按鈕文字後再拎字
-        const clone = el.cloneNode(true);
-        clone.querySelectorAll('button, .remove-info-btn, .removeTagBtn').forEach(btn => btn.remove());
-        return clone.innerText.trim();
-    })
-    .filter(text => text && !/^[x×]$/i.test(text));
+        .map(el => {
+            const textEl = el.querySelector('.added-item-text');
+            if (textEl) {
+                return textEl.innerText.trim();
+            }
+            const clone = el.cloneNode(true);
+            clone.querySelectorAll('button, .remove-info-btn, .removeTagBtn').forEach(btn => btn.remove());
+            return clone.innerText.trim();
+        })
+        .filter(text => text && !/^[x×]$/i.test(text));
 
     const inputs = Array.from(document.querySelectorAll('input'))
         .filter(inp => inp.type !== 'color' && inp.type !== 'file' && inp.value.trim() !== '')
         .map(inp => `${inp.placeholder ? inp.placeholder + ': ' : ''}${inp.value.trim()}`);
 
-    // 用每個 tag 對應嘅 .droptitle 取代原本寫死嘅 "Tag:"
+    const backstories = [];
+
+    document.querySelectorAll('.backstory-text-display').forEach(el => {
+        const raw = (el.innerText || '').trim();
+        if (raw) {
+            backstories.push(raw);
+        }
+    });
+
+    document.querySelectorAll('textarea.backstory, textarea#backstory').forEach(ta => {
+        const val = ta.value.trim();
+        if (val) {
+            const prefix = ta.placeholder ? `${ta.placeholder}: ` : 'Backstory: ';
+            const formatted = `${prefix}${val}`;
+            if (!backstories.includes(formatted)) {
+                backstories.push(formatted);
+            }
+        }
+    });
+
     const tags = Array.from(document.querySelectorAll('.pickedTag')).map(tag => {
         const tagValue = tag.dataset.tag || tag.querySelector('span')?.textContent.trim() || tag.innerText.replace('x', '').trim();
 
@@ -333,14 +413,12 @@ function collectCurrentOC() {
         let current = tag.parentElement;
 
         while (current && current !== document.body) {
-            // 1. 直接喺目前呢層搵 .droptitle
             const directTitle = current.querySelector('.dropboxTitle');
             if (directTitle && directTitle.textContent.trim()) {
                 dropTitle = directTitle.textContent.trim();
                 break;
             }
 
-            // 2. 睇吓前一個兄弟元素係咪 .droptitle 或者入面有 .droptitle
             let prev = current.previousElementSibling;
             while (prev) {
                 if (prev.classList?.contains('dropboxTitle') && prev.textContent.trim()) {
@@ -384,7 +462,7 @@ function collectCurrentOC() {
     }
 
     const colors = colorGroups.flatMap(g => g.colors).filter(Boolean);
-    const allDetails = [...items, ...inputs, ...tags];
+    const allDetails = [...items, ...inputs, ...backstories, ...tags];
 
     return {
         id: Date.now(),
@@ -466,6 +544,32 @@ function splitLegacyColorsIntoGroups(hexes) {
     return groups;
 }
 
+function appendFormattedDetailLine(detailBox, line) {
+    const p = document.createElement('p');
+    p.className = 'detail-line';
+
+    const colonIndex = line.indexOf(':');
+    if (colonIndex !== -1) {
+        const labelPart = line.slice(0, colonIndex + 1);
+        const valuePart = line.slice(colonIndex + 1);
+
+        const strongEl = document.createElement('strong');
+        strongEl.className = 'detail-key';
+        strongEl.textContent = labelPart;
+
+        const valueEl = document.createElement('span');
+        valueEl.className = 'detail-val';
+        valueEl.textContent = valuePart;
+
+        p.appendChild(strongEl);
+        p.appendChild(valueEl);
+    } else {
+        p.textContent = line;
+    }
+
+    detailBox.appendChild(p);
+}
+
 function renderCharacters(filterText = '') {
     if (!characterList) return;
 
@@ -474,10 +578,10 @@ function renderCharacters(filterText = '') {
 
     const filtered = characters.filter(oc => {
         const nameMatch = (oc.name || '').toLowerCase().includes(keyword);
-        const detailMatch = (oc.details || []).some(d => d.toLowerCase().includes(keyword));
+        const detailMatch = (oc.details || []).some(d => String(d || '').toLowerCase().includes(keyword));
         const colorMatch = (oc.colors || []).some(c => String(c || '').toLowerCase().includes(keyword));
         const groupMatch = (oc.colorGroups || []).some(
-            g => g.label.toLowerCase().includes(keyword) ||
+            g => String(g.label || '').toLowerCase().includes(keyword) ||
                 (g.colors || []).some(c => String(c || '').toLowerCase().includes(keyword))
         );
         return nameMatch || detailMatch || colorMatch || groupMatch;
@@ -531,7 +635,8 @@ function renderCharacters(filterText = '') {
         }
 
         (oc.details || []).forEach(line => {
-            const match = line.match(/^(?:Color\s*\d+:\s*)?(#[0-9a-fA-F]{3,8})$/i);
+            const strLine = String(line ?? '');
+            const match = strLine.match(/^(?:Color\s*\d+:\s*)?(#[0-9a-fA-F]{3,8})$/i);
             if (match) {
                 if (groupsToRender.length === 0) {
                     legacyHexes.push(match[1]);
@@ -539,10 +644,7 @@ function renderCharacters(filterText = '') {
                 return;
             }
 
-            const p = document.createElement('p');
-            p.className = 'detail-line';
-            p.innerText = line;
-            detailBox.appendChild(p);
+            appendFormattedDetailLine(detailBox, strLine);
         });
 
         if (groupsToRender.length === 0 && legacyHexes.length > 0) {
@@ -559,7 +661,6 @@ function renderCharacters(filterText = '') {
                     c => typeof c === 'string' && c.trim() !== '' && c !== 'none'
                 );
 
-                // 若某類別全未選擇，唔顯示該行文字及色塊
                 if (validColors.length === 0) return;
 
                 const row = document.createElement('div');

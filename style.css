@@ -204,13 +204,6 @@ textarea {
     margin-left: 16%;
 }
 
-/* text box */
-
-
-.backstory {
-    
-}
-
 /* text box input */
 
 
@@ -354,6 +347,19 @@ input[type="number"] {
     width: 90px; 
     padding: 2px 5px;
     box-sizing: border-box;
+}
+
+/* backstory */
+textarea.backstory,
+[contenteditable="true"].backstory{
+    border: none;
+    color: inherit;
+    opacity: 1;
+}
+
+textarea.backstory::placeholder {
+    color: rgba(83, 83, 83, 0.85);
+    opacity: 1;
 }
 
 /* color box */
@@ -771,3 +777,4 @@ input[type="date"]::-webkit-inner-spin-button {
 .delete-char-btn:hover {
     background: #dc2626;
 }
+
