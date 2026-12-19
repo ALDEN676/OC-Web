@@ -3,7 +3,25 @@ html{
     background-color: #BDB3A3;
 }
 
-
+html, body {
+    height: 100%;
+    margin: 10;
+}
+  
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; 
+}
+  
+ 
+.main-content {
+    flex: 1; 
+}
+  
+footer {
+    width: 100%;
+}
 
 
 /* a */
@@ -196,12 +214,12 @@ textarea {
 
 .Wtitle{
     font-size: 60px;
-    margin-left: 39%;
+    text-align: center;
 }
 
 .words{
     font-size: 30px;
-    margin-left: 16%;
+    padding-left: 10px;
 }
 
 /* text box input */
@@ -615,14 +633,6 @@ input[type="date"]::-webkit-inner-spin-button {
     }
 
 
-    .colorbox,
-    .ocColor{
-        display: inline-block !important;
-        visibility: visible;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-    }
-
     .pickedTag{
         color: #000000;
     }
@@ -638,15 +648,20 @@ input[type="date"]::-webkit-inner-spin-button {
         display: none !important;
     }
 
-    .print-swatch{
-        display: inline-block;
-        width: 28px;
-        height: 28px;
-        border: 0;
-        margin-right: 6px;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+
+    .print-swatch {
+        display: inline-block !important;
+        flex: 0 0 36px !important;      /* 防止 3 格一齊出現時被壓扁 */
+        width: 36px !important;
+        height: 36px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border-radius: 6px !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
+
+
     body {
         background: white !important;
         color: black !important;
@@ -662,6 +677,10 @@ input[type="date"]::-webkit-inner-spin-button {
 
     .MC{
         display: none;
+    }
+
+    .footerDiv{
+        display: none !important; 
     }
 
     @page { margin: 0; }
@@ -778,3 +797,47 @@ input[type="date"]::-webkit-inner-spin-button {
     background: #dc2626;
 }
 
+/* footer */
+footer {
+    background-color: #1f55a6; 
+    color: white;
+    padding: 20px 30px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.footerDiv {
+    display: flex;
+    flex-direction: column;
+    align-items: center; 
+    gap: 12px;
+}
+
+.footerTitle {
+    font-size: 1.2rem;
+    font-weight: bold;
+}
+
+.CTU {
+    display: flex;
+    align-items: center;
+    gap: 24px; 
+    flex-wrap: wrap;
+}
+
+.IG {
+    display: flex;
+    align-items: center;
+    gap: 8px; 
+    color: white;
+    text-decoration: none; 
+    transition: opacity 0.2s;
+}
+
+.IG:hover {
+    opacity: 0.75; 
+}
+
+.gmail {
+    font-size: 1rem;
+}
