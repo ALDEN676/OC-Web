@@ -12,6 +12,7 @@ body {
     display: flex;
     flex-direction: column;
     min-height: 100vh; 
+    
 }
   
  
@@ -45,17 +46,18 @@ a {
 /* Nav 3 line */
 .nav3line{
     background-color: #8197AC;
-    width: 65px;
+    width: 58px;
     flex-direction: column;
     display: flex;
     border-radius: 10px;
+    height: 51px;
 }
 
 .navlinecotain{
     display: flex;
-    width: 45px;
-    padding-top: 5px;
-    padding-bottom: 5px;
+    width: 58px;
+    padding-top: 4px;
+    padding-bottom: 3px;
     padding-right: 10px;
     padding-left: 10px;
 }
@@ -137,7 +139,13 @@ a {
 
 /* body */
 .textBody{
-    
+    width: 100%;
+    max-width: 720px;        
+    margin: 0 auto;          
+    padding: 24px 16px;      
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .p,
@@ -196,20 +204,37 @@ textarea {
     height: 30px;
 }
 
+*, *::before, *::after {
+    box-sizing: border-box;
+  }
 
 .qInput {
     padding-left: 30px;
     padding-top: 20px;
     font-size: 26px;
+    width: 100%;
+    text-align: center;
 }
 
 .Input {
     flex: 1;
     width: 260px;
     padding: 30px;
+    width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    align-items: center;     /* 令 First name / Gender / Birthday 啲框置中 */
+    gap: 10px;
+}
+
+.Input input[type="text"],
+.Input input[type="number"],
+.Input textarea,
+.BD,
+.height,
+.dropbox {
+  width: 100%;
+  max-width: 420px;
 }
 
 .Wtitle{
@@ -651,7 +676,7 @@ input[type="date"]::-webkit-inner-spin-button {
 
     .print-swatch {
         display: inline-block !important;
-        flex: 0 0 36px !important;      /* 防止 3 格一齊出現時被壓扁 */
+        flex: 0 0 36px !important;      
         width: 36px !important;
         height: 36px !important;
         padding: 0 !important;
